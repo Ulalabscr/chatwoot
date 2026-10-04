@@ -83,7 +83,7 @@ class Inbox < ApplicationRecord
   before_destroy :capture_filtered_unread_count_user_ids, prepend: true
   after_destroy :delete_round_robin_agents
 
-  after_create_commit :dispatch_create_event
+  after_create_commit :dispatch_create_event, :add_account_agents_as_members
   after_update_commit :dispatch_update_event
   after_destroy_commit :invalidate_filtered_unread_counts_after_destroy
 
@@ -95,6 +95,12 @@ class Inbox < ApplicationRecord
   def add_members(user_ids)
     inbox_members.create!(user_ids.map { |user_id| { user_id: user_id } })
     update_account_cache
+  end
+
+  # Ulá Labs: los agentes (no administradores) de la cuenta ven todas las bandejas
+  def add_account_agents_as_members
+    user_ids = account.account_users.agent.pluck(:user_id)
+    add_members(user_ids) if user_ids.any?
   end
 
   # Removes multiple members from the inbox

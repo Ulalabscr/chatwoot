@@ -25,6 +25,13 @@ No tocar `enterprise/` (licencia propietaria; el build CE la borra). No borrar `
 - El redirect tras SSO ya existe en upstream (`sso_account_id` / `sso_conversation_id` en `/app/login`), no se parchea.
 - Upstream puede chocar en estos dos archivos al hacer merge: reaplicar a mano.
 
+## Agentes ven todas las bandejas de su cuenta (ula.6)
+- `app/models/inbox.rb`: `after_create_commit :add_account_agents_as_members` agrega como miembros a los usuarios con rol `agent` de la cuenta al crearse la bandeja (los administradores ya ven todas).
+- `app/models/account_user.rb`: `after_create_commit :add_agent_to_account_inboxes` agrega al agente nuevo a las bandejas que la cuenta ya tiene.
+- Motivo: todo cliente entra como `agent` y Chatwoot solo le muestra las bandejas de las que es miembro; sin esto el dueño no ve las conversaciones.
+- No cubre un cambio de rol administrator -> agent (se pierde el acceso a todo). Cuentas existentes: backfill por consola (ver abajo).
+- Backfill: `Account.find_each { |a| ids = a.account_users.agent.pluck(:user_id); a.inboxes.find_each { |i| m = ids - i.inbox_members.pluck(:user_id); i.add_members(m) if m.any? } }`
+
 ## Pendiente
 - Archivos i18n poco visibles sin tocar: mfa, labelsMgmt, auditLogs, yearInReview, helpCenter, generalSettings (resto).
 
