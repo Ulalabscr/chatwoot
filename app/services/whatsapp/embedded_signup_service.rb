@@ -25,6 +25,8 @@ class Whatsapp::EmbeddedSignupService
     # Skip health check on reauth (avoids false disconnect emails) and on coexistence signups
     # (Meta's health data can lag several minutes behind a fresh FINISH event).
     check_channel_health_and_prompt_reauth(channel) if @inbox_id.blank? && !@is_coexistence
+    # Ulá Labs: avisa por Telegram si Meta entregó un token que vence (configuración de FLfB con 60 días).
+    Channels::Whatsapp::TokenHealthCheckJob.perform_later(channel.id)
     channel
 
   rescue StandardError => e
