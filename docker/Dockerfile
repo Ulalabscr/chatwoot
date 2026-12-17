@@ -1,5 +1,5 @@
 # pre-build stage
-FROM node:24.22.1-alpine as node
+FROM node:24.24.0-alpine as node
 
 # npm and corepack are only needed to build assets and to install pnpm in
 # non-production images; production only runs the node binary
@@ -12,7 +12,7 @@ RUN if [ "$RAILS_ENV" = "production" ]; then \
 
 FROM ruby:3.4.13-alpine3.23 AS pre-builder
 
-ARG NODE_VERSION="24.22.1"
+ARG NODE_VERSION="24.24.0"
 ARG PNPM_VERSION="10.2.0"
 ENV NODE_VERSION=${NODE_VERSION}
 ENV PNPM_VERSION=${PNPM_VERSION}
@@ -109,7 +109,7 @@ RUN rm -rf /gems/ruby/3.4.0/cache/*.gem \
 # final build stage
 FROM ruby:3.4.13-alpine3.23
 
-ARG NODE_VERSION="24.22.1"
+ARG NODE_VERSION="24.24.0"
 ARG PNPM_VERSION="10.2.0"
 ENV NODE_VERSION=${NODE_VERSION}
 ENV PNPM_VERSION=${PNPM_VERSION}

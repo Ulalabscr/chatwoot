@@ -115,6 +115,21 @@ RSpec.describe Instagram::CallbacksController do
         expect(response).to have_http_status(:bad_request)
       end
 
+      it 'returns an expired panel connection to the panel without exchanging its code' do
+        allow(ENV).to receive(:[]).and_call_original
+        allow(ENV).to receive(:[]).with('PANEL_URL').and_return('https://panel.example.com')
+        allow(ENV).to receive(:fetch).and_call_original
+        allow(ENV).to receive(:fetch).with('PANEL_URL').and_return('https://panel.example.com')
+        state = travel_to(16.minutes.ago) { controller.generate_instagram_token(account.id, 'panel') }
+        expect(oauth_client).not_to receive(:auth_code)
+
+        get :show, params: { code: 'valid_code', state: state }
+
+        expect(response).to redirect_to(
+          "https://panel.example.com/integraciones/instagram/retorno?#{{ error: I18n.t('instagram.authorization_expired') }.to_query}"
+        )
+      end
+
       it 'does not exchange an expired Unified Login code' do
         state = JWT.encode({ sub: account.id, exp: 1.minute.ago.to_i, configuration_id: 'config1' }, 'state_secret', 'HS256')
         expect(Instagram::UnifiedLoginService).not_to receive(:new)

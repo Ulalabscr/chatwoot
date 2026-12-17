@@ -24,6 +24,7 @@ class Instagram::CallbacksController < ApplicationController
   def handle_invalid_state
     expired_account_id = instagram_expired_token_account_id(params[:state])
     return head :bad_request if expired_account_id.blank?
+    return redirect_to_panel(error: I18n.t('instagram.authorization_expired')) if expired_panel_return?
 
     redirect_to app_new_instagram_inbox_url(
       account_id: expired_account_id, error_type: 'authorization_expired', code: 400,
@@ -220,6 +221,11 @@ class Instagram::CallbacksController < ApplicationController
   # nunca de un parámetro — para no abrir un open redirect.
   def panel_return?
     return_to == 'panel' && ENV['PANEL_URL'].present?
+  end
+
+  # El state vence a los 15 minutos (upstream 4.20): quien tardó de más también vuelve al panel.
+  def expired_panel_return?
+    ENV['PANEL_URL'].present? && decode_token(params[:state], client_secret, verify_expiration: false)&.dig('return_to') == 'panel'
   end
 
   def redirect_to_panel(query)

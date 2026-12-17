@@ -1,6 +1,6 @@
 # Branding Ulábot — archivos tocados sobre upstream
 
-Parche de marca sobre `ula/v4.17.0`. Solo se cambian **valores**, nunca claves ni placeholders (`{latestChatwootVersion}` etc.).
+Parche de marca sobre `ula/v4.20.3` (etiqueta oficial v4.20.3). Solo se cambian **valores**, nunca claves ni placeholders (`{latestChatwootVersion}` etc.).
 No tocar `enterprise/` (licencia propietaria; el build CE la borra). No borrar `LICENSE`.
 
 ## Qué se cambió
@@ -16,7 +16,7 @@ No tocar `enterprise/` (licencia propietaria; el build CE la borra). No borrar `
 - `public/manifest.json` y meta de `layouts/vueapp.html.erb`: colores `#2781F6` -> `#000000`.
 
 ## Rendimiento (ula.4)
-- `app/javascript/dashboard/i18n/index.js`: solo se empaquetan `en`, `es`, `pt`, `pt_BR` (upstream importa 57 idiomas = 31 MB de JSON; el chunk compartido pasaba de 14,8 MB / 4,1 MB gzip). `fallbackLocale: 'en'` en `entrypoints/dashboard.js` y `v3app.js`. Tras un merge de upstream, este archivo puede dar conflicto: conservar la lista corta.
+- `app/javascript/dashboard/i18n/index.js`: en el `import.meta.glob` solo quedan `en`, `es`, `pt`, `pt_BR` (upstream empaqueta más de 40 idiomas). `fallbackLocale: 'en'` en `entrypoints/dashboard.js` y `v3app.js`. Tras un merge de upstream, este archivo puede dar conflicto: conservar la lista corta.
 - Logos SVG reducidos (420 px / 128 px, PNG cuantizado) y PNG de íconos cuantizados; los `<link>` de íconos en `vueapp.html.erb` llevan `?v=ula4` (subir el valor al cambiar íconos).
 
 ## Embed en el panel + push con texto (ula.5)
@@ -31,6 +31,13 @@ No tocar `enterprise/` (licencia propietaria; el build CE la borra). No borrar `
 - Motivo: todo cliente entra como `agent` y Chatwoot solo le muestra las bandejas de las que es miembro; sin esto el dueño no ve las conversaciones.
 - No cubre un cambio de rol administrator -> agent (se pierde el acceso a todo). Cuentas existentes: backfill por consola (ver abajo).
 - Backfill: `Account.find_each { |a| ids = a.account_users.agent.pluck(:user_id); a.inboxes.find_each { |i| m = ids - i.inbox_members.pluck(:user_id); i.add_members(m) if m.any? } }`
+
+## Node de la imagen
+- `docker/Dockerfile`: upstream 4.20.3 fija Node 24.22.1; acá va 24.24.0 (parche de seguridad de diciembre 2026). Si upstream fija una versión igual o mayor, quedarse con la de upstream.
+
+## Retorno de Instagram al panel
+- `app/controllers/instagram/callbacks_controller.rb`: con `return_to='panel'` y `PANEL_URL`, vuelve a `PANEL_URL/integraciones/instagram/retorno`. Desde 4.20 el state vence a los 15 minutos; ese caso también vuelve al panel.
+- No cubre el login unificado de Meta (`INSTAGRAM_UNIFIED_*`): no configurarlo sin adaptar antes este retorno.
 
 ## Pendiente
 - Archivos i18n poco visibles sin tocar: mfa, labelsMgmt, auditLogs, yearInReview, helpCenter, generalSettings (resto).

@@ -1,8 +1,8 @@
 # Publica la imagen Docker de Chatwoot (edición CE) de Ulá Labs a GHCR.
 #
 # Se dispara con un tag `ula-v*` o a mano desde la pestaña Actions.
-#   git tag ula-v4.17.0-ula.1 && git push origin ula-v4.17.0-ula.1
-#     -> ghcr.io/ulalabscr/chatwoot:v4.17.0-ula.1
+#   git tag ula-v4.20.3-ula.1 && git push origin ula-v4.20.3-ula.1
+#     -> ghcr.io/ulalabscr/chatwoot:v4.20.3-ula.1
 #
 # Diferencias contra el publish_foss_docker.yml oficial de Chatwoot:
 #   - solo linux/amd64 (el droplet es amd64): sin QEMU, sin matrix, sin job de
@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       image_tag:
-        description: 'Tag de imagen (ej: v4.17.0-ula.1)'
+        description: 'Tag de imagen (ej: v4.20.3-ula.1)'
         required: true
         type: string
 
@@ -46,7 +46,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TAG="${{ inputs.image_tag }}"
           else
-            # refs/tags/ula-v4.17.0-ula.1 -> v4.17.0-ula.1
+            # refs/tags/ula-v4.20.3-ula.1 -> v4.20.3-ula.1
             TAG="${GITHUB_REF_NAME#ula-}"
           fi
           echo "TAG=${TAG}" >> $GITHUB_ENV
