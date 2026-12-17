@@ -35,6 +35,9 @@ No tocar `enterprise/` (licencia propietaria; el build CE la borra). No borrar `
 ## Node de la imagen
 - `docker/Dockerfile`: upstream 4.20.3 fija Node 24.22.1; acá va 24.24.0 (parche de seguridad de diciembre 2026). Si upstream fija una versión igual o mayor, quedarse con la de upstream.
 
+## Gemas adelantadas (ula.2)
+- `Gemfile.lock`: `rack` 3.2.9 y `websocket-driver` 0.9.2 por avisos de seguridad; upstream las trae desde la v4.21.0. En la próxima subida, quedarse con las de upstream.
+
 ## Retorno de Instagram al panel
 - `app/controllers/instagram/callbacks_controller.rb`: con `return_to='panel'` y `PANEL_URL`, vuelve a `PANEL_URL/integraciones/instagram/retorno`. Desde 4.20 el state vence a los 15 minutos; ese caso también vuelve al panel.
 - No cubre el login unificado de Meta (`INSTAGRAM_UNIFIED_*`): no configurarlo sin adaptar antes este retorno.
