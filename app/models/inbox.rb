@@ -39,7 +39,7 @@
 #  fk_rails_...  (portal_id => portals.id)
 #
 
-class Inbox < ApplicationRecord
+class Inbox < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include Reportable
   include Avatarable
   include OutOfOffisable

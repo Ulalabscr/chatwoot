@@ -1,4 +1,4 @@
-class Instagram::CallbacksController < ApplicationController
+class Instagram::CallbacksController < ApplicationController # rubocop:disable Metrics/ClassLength
   include InstagramConcern
   include Instagram::IntegrationHelper
 

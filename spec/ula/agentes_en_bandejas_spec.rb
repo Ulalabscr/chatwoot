@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'Agentes en todas las bandejas de su cuenta', :ula_agentes_en_bandejas do
+RSpec.describe Inbox, :ula_agentes_en_bandejas do
   let(:account) { create(:account) }
 
   it 'agrega a los agentes de la cuenta al crear una bandeja, sin los administradores' do

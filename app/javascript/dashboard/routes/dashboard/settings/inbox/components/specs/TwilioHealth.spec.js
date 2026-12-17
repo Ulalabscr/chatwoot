@@ -178,7 +178,8 @@ describe('TwilioHealth', () => {
       healthData: withWebhook({ reason: 'not_set', configured: false }),
     });
 
-    expect(wrapper.text()).toContain('Acme Desk');
+    // Ulá Labs: los textos del fork ya dicen Ulábot
+    expect(wrapper.text()).toContain('Ulábot');
     expect(wrapper.text()).not.toContain('Chatwoot');
   });
 
