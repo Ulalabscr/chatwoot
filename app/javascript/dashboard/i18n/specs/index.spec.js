@@ -7,13 +7,17 @@ const localeFiles = import.meta.glob('../locale/*/*.json', {
 });
 
 describe('dashboard i18n', () => {
-  it('bundles exactly the locales enabled in the backend', () => {
+  // Ulá Labs: el fork empaqueta solo estos idiomas (ver BRANDING.md)
+  it('bundles only the Ulábot locales, all enabled in the backend', () => {
     const enabledLocales = Array.from(
       languagesConfig.matchAll(/iso_639_1_code: '([^']+)', enabled: true/g),
       match => match[1]
     );
 
-    expect(Object.keys(messages).sort()).toEqual(enabledLocales.sort());
+    const ulabotLocales = ['en', 'es', 'pt', 'pt_BR'];
+
+    expect(Object.keys(messages).sort()).toEqual(ulabotLocales);
+    expect(enabledLocales).toEqual(expect.arrayContaining(ulabotLocales));
   });
 
   it('merges every file of a bundled locale without overwriting a key', () => {

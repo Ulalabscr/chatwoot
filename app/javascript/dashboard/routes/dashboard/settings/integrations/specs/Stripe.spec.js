@@ -94,7 +94,8 @@ describe('Stripe integration settings', () => {
         },
       });
       await flushPromises();
-      const brand = installationName || 'Chatwoot';
+      // Ulá Labs: los textos del fork ya dicen Ulábot
+      const brand = 'Ulábot';
       expect(wrapper.get('button').text()).toBe(`Disconnect from ${brand}`);
       expect(wrapper.text()).toContain(
         `Disconnecting removes the saved credentials from ${brand}.`

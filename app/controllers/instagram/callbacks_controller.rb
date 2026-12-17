@@ -1,4 +1,4 @@
-class Instagram::CallbacksController < ApplicationController
+class Instagram::CallbacksController < ApplicationController # rubocop:disable Metrics/ClassLength
   include InstagramConcern
   include Instagram::IntegrationHelper
 
@@ -24,6 +24,7 @@ class Instagram::CallbacksController < ApplicationController
   def handle_invalid_state
     expired_account_id = instagram_expired_token_account_id(params[:state])
     return head :bad_request if expired_account_id.blank?
+    return redirect_to_panel(error: I18n.t('instagram.authorization_expired')) if expired_panel_return?
 
     redirect_to app_new_instagram_inbox_url(
       account_id: expired_account_id, error_type: 'authorization_expired', code: 400,
@@ -66,6 +67,7 @@ class Instagram::CallbacksController < ApplicationController
     @long_lived_token_response = exchange_for_long_lived_token(@response.token)
     inbox, already_exists = find_or_create_inbox
 
+    return redirect_to_panel(ok: 1, inbox_id: inbox.id) if panel_return?
     return redirect_to app_onboarding_inbox_setup_url(account_id: account_id) if return_to == 'onboarding'
 
     if already_exists
@@ -127,6 +129,8 @@ class Instagram::CallbacksController < ApplicationController
   # This ensures consistent error handling across different error scenarios
   # Frontend will handle the error page based on the error_type
   def redirect_to_error_page(error_info)
+    return redirect_to_panel(error: error_info['error_message'].to_s.truncate(300)) if panel_return?
+
     redirect_to app_new_instagram_inbox_url(
       account_id: account_id,
       error_type: error_info['error_type'],
@@ -209,6 +213,24 @@ class Instagram::CallbacksController < ApplicationController
 
   def return_to
     instagram_token_return_to(params[:state])
+  end
+
+  # Ulá Labs: el panel de clientes (panel-clientes) inicia el OAuth con
+  # return_to='panel'. El valor viaja firmado dentro del JWT del state, así
+  # que no se puede manipular desde la URL, y el destino sale de PANEL_URL —
+  # nunca de un parámetro — para no abrir un open redirect.
+  def panel_return?
+    return_to == 'panel' && ENV['PANEL_URL'].present?
+  end
+
+  # El state vence a los 15 minutos (upstream 4.20): quien tardó de más también vuelve al panel.
+  def expired_panel_return?
+    ENV['PANEL_URL'].present? && decode_token(params[:state], client_secret, verify_expiration: false)&.dig('return_to') == 'panel'
+  end
+
+  def redirect_to_panel(query)
+    url = "#{ENV.fetch('PANEL_URL').chomp('/')}/integraciones/instagram/retorno?#{query.to_query}"
+    redirect_to url, allow_other_host: true
   end
 
   def oauth_code
